@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>#VANE - Arcane Terminal v1.2</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg-deep: #030108;
+  --panel-glass: rgba(14, 8, 25, 0.75);
+  --panel-border: rgba(123, 44, 191, 0.4);
+  --input-bg: rgba(5, 3, 10, 0.8);
+  
+  --purple-deep: #3a0ca3;
+  --purple-neon: #7209b7;
+  --magenta-glow: #f72585;
+  
+  --silver-hud: #a39eb5;
+  --white-glow: #e0d9f6;
+  
+  --paladin-cyan: #00f0ff;
+  --warlock-pink: #d500f9;
+  --success-green: #00ffaa;
+}
+
+body {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  background-color: var(--bg-deep);
+  background-image: url("data:image/svg+xml,%3Csvg width='50' height='50' viewBox='0 0 50 50' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M25,8 C19,8 15,12 15,19 C15,24 17,27 18,29 L18,34 C18,35 19,36 20,36 L30,36 C31,36 32,35 32,34 L32,29 C33,27 35,24 35,19 C35,12 31,8 25,8 Z M20,22 C18.5,22 17,20.5 17,18.5 C17,16.5 18.5,15 20,15 C21.5,15 23,16.5 23,18.5 C23,20.5 21.5,22 20,22 Z M30,22 C28.5,22 27,20.5 27,18.5 C27,16.5 28.5,15 30,15 C31.5,15 33,16.5 33,18.5 C33,20.5 31.5,22 30,22 Z M25,26 C23.5,26 22,24.5 22,23 L28,23 C28,24.5 26.5,26 25,26 Z' fill='%233a0ca3' fill-opacity='0.15'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  color: var(--white-glow);
+  padding-bottom: 20px;
+}
+
+/* SISTEMA MULTI-FICHAS (HOME) COM A NOVA IDENTIDADE #VANE */
+#homeScreen { display: block; padding: 40px 20px; animation: slideUp 0.4s; }
+.vane-logo { text-align: center; font-family: 'Cinzel', serif; font-size: 64px; letter-spacing: 12px; color: #fff; text-shadow: 0 0 20px var(--purple-neon), 0 0 40px var(--purple-deep); margin: 0; }
+.vane-tagline { text-align: center; font-size: 16px; color: var(--magenta-glow); letter-spacing: 4px; margin-bottom: 50px; text-transform: uppercase; }
+
+.char-list-item { 
+  background: var(--panel-glass); border: 1px solid var(--purple-neon); border-radius: 4px; 
+  padding: 15px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; cursor: pointer;
+  box-shadow: 0 0 15px rgba(114, 9, 183, 0.2); transition: 0.2s;
+}
+.char-list-item:active { transform: scale(0.98); border-color: var(--magenta-glow); }
+.char-list-avatar { width: 60px; height: 60px; border-radius: 4px; border: 2px solid var(--purple-neon); object-fit: cover; }
+.char-list-info h2 { margin: 0; font-family: 'Cinzel', serif; font-size: 22px; color: #fff; }
+.char-list-info p { margin: 5px 0 0 0; color: var(--silver-hud); font-size: 16px; }
+
+/* BOTOES MENORES NO TERMINAL (NOVO) */
+.char-list-actions { display: flex; gap: 8px; margin-left: auto; }
+.char-action-btn { 
+  background: rgba(0,0,0,0.5); border: 1px solid var(--purple-neon); color: var(--white-glow); 
+  padding: 8px 14px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.2s; 
+  font-size: 18px; margin: 0; width: auto;
+}
+.char-action-btn:active { transform: scale(0.9); }
+.btn-mail { border-color: var(--paladin-cyan); color: var(--paladin-cyan); }
+.btn-del { border-color: red; color: red; }
+
+/* BARRA DE SISTEMA (DENTRO DA FICHA) */
+.system-bar {
+  display: flex; gap: 5px; padding: 10px; background: #000; border-bottom: 2px solid var(--purple-deep);
+  position: sticky; top: 0; z-index: 101;
+}
+.system-bar button {
+  flex: 1; padding: 12px 5px; font-size: 14px; margin: 0; border-radius: 2px;
+  background: var(--input-bg); border: 1px solid var(--panel-border); text-shadow: none;
+}
+.system-bar button:active { background: var(--purple-deep); }
+#btnSave { border-color: var(--purple-neon); color: var(--white-glow); }
+#btnEmail { border-color: var(--magenta-glow); color: var(--magenta-glow); }
+
+#sheetView { display: none; }
+
+.tabs {
+  display: flex; background: rgba(3, 1, 8, 0.95); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--purple-neon); position: sticky; top: 56px; z-index: 100;
+  box-shadow: 0 4px 20px rgba(114, 9, 183, 0.4);
+}
+.tab {
+  flex: 1; padding: 18px 8px; text-align: center; cursor: pointer; transition: 0.3s;
+  font-family: 'Cinzel', serif; font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--silver-hud);
+}
+.active {
+  color: #fff; background: linear-gradient(180deg, transparent 50%, rgba(114, 9, 183, 0.2) 100%);
+  border-bottom: 4px solid var(--magenta-glow); text-shadow: 0 0 10px var(--magenta-glow);
+}
+
+.screen { display: none; padding: 15px; animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.show { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.card {
+  background: var(--panel-glass); backdrop-filter: blur(8px); padding: 20px; border-radius: 4px;
+  margin-bottom: 20px; border: 1px solid var(--panel-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(114, 9, 183, 0.05); position: relative;
+}
+.card::before, .card::after { content: ''; position: absolute; width: 12px; height: 12px; border: 3px solid var(--purple-neon); }
+.card::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+.card::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+
+h3 { 
+  margin-top: 0; color: #fff; border-bottom: 2px solid var(--purple-deep); padding-bottom: 8px; 
+  font-family: 'Cinzel', serif; font-size: 22px; font-weight: 900; letter-spacing: 2px;
+  display: flex; align-items: center; text-shadow: 0 0 10px var(--purple-neon);
+}
+h3::before { content: '◈'; margin-right: 10px; font-size: 18px; color: var(--magenta-glow); text-shadow: 0 0 12px var(--magenta-glow);}
+h4 { margin: 18px 0 8px 0; color: var(--silver-hud); font-size: 19px; font-weight: 900; font-family: 'Cinzel', serif; border-bottom: 2px dashed var(--panel-border); padding-bottom: 6px;}
+
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.full { grid-column: 1 / -1; }
+
+.header-profile { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+.avatar-wrap {
+  width: 100px; height: 100px; border-radius: 4px; border: 3px solid var(--purple-neon);
+  overflow: hidden; cursor: pointer; position: relative; flex-shrink: 0;
+  background: var(--input-bg); display: flex; justify-content: center; align-items: center;
+  box-shadow: 0 0 20px rgba(114, 9, 183, 0.5);
+}
+.avatar-wrap img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.2) grayscale(30%) hue-rotate(280deg); }
+.avatar-hint { position: absolute; font-size: 13px; background: rgba(0,0,0,0.9); width: 100%; text-align: center; bottom: 0; padding: 4px 0; color: var(--magenta-glow); font-weight: 900; letter-spacing: 1px;}
+
+input, textarea {
+  width: 100%; padding: 14px; border-radius: 4px; border: 2px solid rgba(114, 9, 183, 0.4);
+  background: var(--input-bg); color: var(--white-glow); font-size: 18px; font-weight: 700;
+  box-sizing: border-box; transition: 0.3s; font-family: 'Rajdhani', sans-serif;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--magenta-glow); box-shadow: 0 0 15px rgba(247, 37, 133, 0.4); background: rgba(20, 10, 35, 0.9); }
+label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 900; color: var(--silver-hud); font-family: 'Cinzel', serif; letter-spacing: 1px;}
+
+.attr-box { 
+  background: rgba(0,0,0,0.5); padding: 15px 10px; border-radius: 4px; text-align: center; 
+  border: 1px solid var(--panel-border); box-shadow: inset 0 0 15px rgba(114, 9, 183, 0.2); 
+}
+.attr-mod { font-size: 34px; font-weight: 700; color: #fff; display: block; margin-top: 5px; transition: color 0.3s, text-shadow 0.3s;}
+.attr-box input { text-align: center; border: none; border-bottom: 2px solid var(--purple-deep); padding: 5px; font-size: 22px; border-radius: 0; background: transparent; color: var(--silver-hud);}
+
+.hpbar { background: #000; border-radius: 4px; overflow: hidden; margin: 18px 0; height: 32px; border: 2px solid var(--panel-border); box-shadow: 0 0 12px rgba(114, 9, 183, 0.3); position: relative;}
+.hpfill { height: 100%; background: linear-gradient(90deg, var(--purple-deep), var(--magenta-glow)); width: 100%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: inset 0 0 10px rgba(255,255,255,0.4);}
+
+button {
+  background: linear-gradient(135deg, var(--purple-deep), #1a0b2e); 
+  border: 2px solid var(--purple-neon); color: #fff; padding: 16px; border-radius: 4px; 
+  font-family: 'Rajdhani', sans-serif; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; 
+  text-transform: uppercase; font-size: 18px; letter-spacing: 2px; transition: 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.8);
+}
+button:hover { background: linear-gradient(135deg, var(--purple-neon), var(--purple-deep)); box-shadow: 0 0 20px rgba(114, 9, 183, 0.6); }
+button:active { transform: translateY(3px); box-shadow: 0 2px 4px rgba(114, 9, 183, 0.6); }
+
+.btn-sec { background: rgba(0,0,0,0.6); border-color: rgba(114, 9, 183, 0.5); color: var(--silver-hud); font-size: 16px;}
+.btn-sec:active { background: rgba(114, 9, 183, 0.3); }
+.btn-rest { background: rgba(0,0,0,0.9); border: 2px dashed var(--silver-hud); color: var(--silver-hud); margin-top: 20px; }
+.btn-longrest { background: linear-gradient(135deg, #0d1128, #050510); border-color: var(--paladin-cyan); color: var(--paladin-cyan); margin-top: 15px; text-shadow: 0 0 8px var(--paladin-cyan);}
+
+.btn-crit { background: linear-gradient(135deg, var(--magenta-glow), #900048); border-color: #ff85c0; color: #fff; text-shadow: 0 0 8px #000; box-shadow: 0 0 25px rgba(247, 37, 133, 0.6);}
+
+.log {
+  background: rgba(0,0,0,0.8); padding: 18px; border-radius: 4px; margin-top: 15px; min-height: 30px;
+  text-align: center; color: #fff; font-size: 20px; font-weight: 700;
+  border: 2px solid var(--purple-neon); box-shadow: inset 0 0 25px rgba(114, 9, 183, 0.2); letter-spacing: 1px; line-height: 1.4;
+}
+
+input[type="checkbox"] { accent-color: var(--purple-neon); width: 22px; height: 22px; vertical-align: middle; filter: hue-rotate(270deg) brightness(1.5); }
+.checkbox-label { display: flex; align-items: center; gap: 10px; color: var(--white-glow); font-size: 17px; font-weight: 700; text-transform: none; letter-spacing: 0.5px;}
+
+.coin-box input { text-align: center; font-weight: 700; font-size: 24px; color: #fff;}
+
+.title-input { font-size: 28px; font-weight: 900; border:none; background: transparent; color: #fff; font-family: 'Cinzel', serif; padding: 0; text-shadow: 0 0 12px var(--purple-neon);}
+.title-input:focus { border-bottom: 2px solid var(--magenta-glow); box-shadow: none; background: transparent;}
+
+.smite-box { background: rgba(0,0,0,0.6); padding: 12px; border-radius: 4px; border: 1px solid rgba(114, 9, 183, 0.5); }
+.smite-box input[type="number"] { margin-top: 8px; padding: 10px; font-size: 18px; text-align: center; font-weight: 700; }
+
+.spell-slot-row { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); padding: 12px; margin-bottom: 10px; border-radius: 4px; border: 1px solid rgba(114, 9, 183, 0.3); }
+.spell-slot-row input { width: 70px; text-align: center; font-size: 20px; font-weight: 700; padding: 6px; }
+.spell-slot-max { font-size: 22px; font-weight: 700; color: #fff; margin-left: 5px;}
+.hidden { display: none !important; }
+
+.calc-display { font-size: 28px; font-weight: 700; color: var(--magenta-glow); text-align: center; padding: 12px 0; text-shadow: 0 0 12px rgba(247, 37, 133, 0.5);}
+
+.app-footer { text-align: center; padding: 25px 15px 40px 15px; color: var(--silver-hud); font-family: 'Cinzel', serif; font-size: 15px; font-weight: 900; border-top: 2px solid var(--panel-border); margin-top: 20px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);}
+.app-footer a { color: var(--magenta-glow); text-decoration: none; text-shadow: 0 0 8px rgba(247, 37, 133, 0.6);}
+</style>
+</head>
+
+<body>
+
+<!-- TERMINAL CENTRAL (MULTI-FICHAS) -->
+<div id="homeScreen">
+  <h1 class="vane-logo">#VANE</h1>
+  <p class="vane-tagline">Arcane_Interface.sys [2026]</p>
+  <button onclick="createNewCharacter()" style="margin-bottom: 30px; font-size:20px; background: linear-gradient(135deg, var(--magenta-glow), var(--purple-deep));">+ FORJAR NOVO HERÓI</button>
+  <div id="characterList">
+    <!-- Lista gerada via JS -->
+  </div>
+</div>
+
+<!-- CONTAINER DA FICHA -->
+<div id="sheetView">
+  
+  <!-- BARRA DE SISTEMA SUPERIOR -->
+  <div class="system-bar">
+    <button onclick="closeCharacter()">ᐊ FECHAR</button>
+    <button id="btnSave" onclick="forceSave()">SALVAR</button>
+    <button id="btnEmail" onclick="emailDM()">MENSAGEIRO DM</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="openTab(0)">ATRIBUTOS</div>
+    <div class="tab" onclick="openTab(1)">COMBATE</div>
+    <div class="tab" onclick="openTab(2)">GRIMÓRIO</div>
+    <div class="tab" onclick="openTab(3)">MOCHILA</div>
+    <div class="tab" onclick="openTab(4)">DADOS</div>
+  </div>
+
+  <!-- TELA 0: FICHA -->
+  <div class="screen show">
+    <div class="card" style="padding-bottom: 10px;">
+      <div class="header-profile">
+        <div class="avatar-wrap" onclick="document.getElementById('imageUpload').click()">
+          <img id="avatarImg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzcyMDliNyI+PHBhdGggZD0iTTEyIDEyYzIuMjEgMCA0LTEuNzkgNC00czEuNzktNCA0LTRtMCAxNWMtMi42NyAwLTgtMS4zNC04LTR2LTFoMTZ2MWMwIDIuNjYtNS4zMyA0LTggNCIvPjwvc3ZnPg==">
+          <div class="avatar-hint">RETRATO</div>
+          <input type="file" id="imageUpload" accept="image/*" style="display:none" onchange="uploadImage(event)">
+        </div>
+        <div style="flex-grow: 1;">
+          <label>NOME DO PERSONAGEM</label>
+          <input id="name" value="Desconhecido" class="title-input" oninput="autoSave()">
+        </div>
+      </div>
+      
+      <div class="grid" style="margin-top: 15px; border-top: 2px solid rgba(114,9,183,0.4); padding-top: 15px;">
+        <div><label style="color:var(--paladin-cyan);">Nível Paladino</label><input id="lvlPaladin" type="number" value="6" oninput="update()"></div>
+        <div><label style="color:var(--warlock-pink);">Nível Bruxo</label><input id="lvlWarlock" type="number" value="14" oninput="update()"></div>
+        
+        <div style="text-align: center; border-right: 2px solid rgba(114,9,183,0.4);">
+          <label>Nível Total</label>
+          <div class="calc-display" id="globalLevelDisp">20</div>
+        </div>
+        <div style="text-align: center;">
+          <label>Proficiência</label>
+          <div class="calc-display">+<span id="profDisp">6</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>VALORES DE HABILIDADE</h3>
+      <div class="grid-3">
+        <div class="attr-box"><label>FOR</label><input id="str" type="number" value="15" oninput="update()"> <span class="attr-mod" id="strM"></span></div>
+        <div class="attr-box"><label>DES</label><input id="dex" type="number" value="10" oninput="update()"> <span class="attr-mod" id="dexM"></span></div>
+        <div class="attr-box"><label>CON</label><input id="con" type="number" value="14" oninput="update()"> <span class="attr-mod" id="conM"></span></div>
+        <div class="attr-box"><label>INT</label><input id="int" type="number" value="8" oninput="update()"> <span class="attr-mod" id="intM"></span></div>
+        <div class="attr-box"><label>SAB</label><input id="wis" type="number" value="10" oninput="update()"> <span class="attr-mod" id="wisM"></span></div>
+        <div class="attr-box"><label>CAR</label><input id="cha" type="number" value="20" oninput="update()"> <span class="attr-mod" id="chaM"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>SINAIS VITAIS E DEFESA</h3>
+      <div class="grid">
+        <div><label>Classe de Armadura (CA)</label><input id="ac" type="number" value="21" oninput="autoSave()" style="text-align: center; font-size: 26px;"></div>
+        <div><label>Deslocamento</label><input id="speed" value="9m" oninput="autoSave()" style="text-align: center; font-size: 26px;"></div>
+        <div><label style="color:var(--magenta-glow);">Pontos de Vida</label><input id="hp" type="number" value="160" oninput="updateHP()" style="color: #fff; font-size:24px;"></div>
+        <div><label>PV Máximo</label><input id="hpMax" type="number" value="160" oninput="updateHP()" style="font-size:24px;"></div>
+      </div>
+      <div class="hpbar"><div id="hpfill" class="hpfill"></div></div>
+      <div class="grid">
+        <button class="btn-sec" onclick="heal()">Beber Poção/Curar</button>
+        <button class="btn-sec" onclick="dmg()">Sofrer Dano</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA 1: COMBATE -->
+  <div class="screen">
+    <div class="card">
+      <h3>CONDIÇÕES E MAGIAS</h3>
+      <div class="grid">
+        <div class="full">
+          <label class="checkbox-label"><input type="checkbox" id="votoInimigo" onchange="autoSave()"> <span style="color:var(--paladin-cyan);">Voto de Inimizade (Vantagem)</span></label>
+          <label class="checkbox-label" style="margin-top:12px;"><input type="checkbox" id="maldicaoLamina" onchange="autoSave()"> <span style="color:var(--warlock-pink);">Maldição da Lâmina (+Dano e Crítico 19)</span></label>
+          <label class="checkbox-label" style="margin-top:12px;"><input type="checkbox" id="hexSpell" onchange="autoSave()"> <span style="color:var(--warlock-pink);">Magia: Bruxaria / Hex (+1d6 Dano Extra)</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>AÇÕES DE COMBATE</h3>
+      <div class="log" id="combateLog">Sua vez de rolar iniciativa...</div>
+      
+      <h4>⚔️ Espada de Pacto (Corpo a Corpo)</h4>
+      <div class="grid">
+        <button onclick="rollMeleeAttack('Golpe com Arma')">Atacar (+<span class="meleeAtkDisp">0</span>)</button>
+        <button class="btn-sec" onclick="rollMeleeDamage('Físico')">Dano 1d8+<span class="meleeDmgDisp">0</span></button>
+      </div>
+
+      <h4>⚡ Lâmina Estrondosa (Truque)</h4>
+      <div class="grid">
+        <button onclick="rollMeleeAttack('Lâmina Estrondosa')">Canalizar (+<span class="meleeAtkDisp">0</span>)</button>
+        <button class="btn-sec" onclick="rollMeleeDamage('Trovão')">Dano Base</button>
+      </div>
+
+      <h4>✨ Rajada Mística (Magia)</h4>
+      <div class="grid">
+        <button onclick="rollEBAttack()">Disparar (<span id="ebCount">1</span>x)</button>
+        <button class="btn-sec" onclick="rollEBDamage()">Dano 1d10</button>
+      </div>
+
+      <h4>🔥 DESTRUIÇÕES MÁGICAS (Smites)</h4>
+      <p style="font-size: 14px; color: var(--silver-hud); margin-top: 0; margin-bottom: 12px;">Gaste um espaço de magia para adicionar dano extra no seu <strong>Golpe Devastador</strong>.</p>
+      
+      <div class="grid">
+        <div class="smite-box">
+          <label class="checkbox-label"><input type="checkbox" id="useDivineSmite" onchange="autoSave()"> <span style="color:var(--paladin-cyan)">Destruição Divina</span></label>
+          <label style="margin-top:10px;">Círculo da Magia:</label>
+          <input type="number" id="slotDivine" value="1" min="1" max="5" oninput="autoSave()">
+        </div>
+        
+        <div class="smite-box">
+          <label class="checkbox-label"><input type="checkbox" id="useEldritchSmite" onchange="autoSave()"> <span style="color:var(--warlock-pink)">Destruição Mística</span></label>
+          <label style="margin-top:10px;">Círculo da Magia:</label>
+          <input type="number" id="slotEldritch" value="1" min="1" max="5" oninput="autoSave()">
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 15px;">
+        <button onclick="unleashCombo(false)">Desferir Golpe Devastador</button>
+        <button class="btn-crit" onclick="unleashCombo(true)">💥 ACERTO CRÍTICO 💥</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>REAÇÕES E TESTES DE RESISTÊNCIA</h3>
+      <button class="btn-sec" onclick="rollConcentration()">Teste de Concentração (Vantagem)</button>
+      <p style="font-size: 14px; color: var(--silver-hud); text-align: center; margin-top: 15px; font-weight:900;">[Reação Oculta: Escudo Arcano concede +5 CA]</p>
+    </div>
+  </div>
+
+  <!-- TELA 2: MAGIAS -->
+  <div class="screen">
+    <div class="card">
+      <h3>ESPAÇOS DE MAGIA (Spell Slots)</h3>
+      
+      <h4 style="color:var(--paladin-cyan); border-color:var(--paladin-cyan)">Magia Divina (Recupera no Longo)</h4>
+      <div id="palSlotsContainer">
+        <div class="spell-slot-row hidden" id="palRow1"><label>1º Círculo</label> <div><input type="number" id="palUsed1" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="palMax1">0</span></div></div>
+        <div class="spell-slot-row hidden" id="palRow2"><label>2º Círculo</label> <div><input type="number" id="palUsed2" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="palMax2">0</span></div></div>
+        <div class="spell-slot-row hidden" id="palRow3"><label>3º Círculo</label> <div><input type="number" id="palUsed3" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="palMax3">0</span></div></div>
+        <div class="spell-slot-row hidden" id="palRow4"><label>4º Círculo</label> <div><input type="number" id="palUsed4" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="palMax4">0</span></div></div>
+        <div class="spell-slot-row hidden" id="palRow5"><label>5º Círculo</label> <div><input type="number" id="palUsed5" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="palMax5">0</span></div></div>
+      </div>
+
+      <h4 style="color:var(--warlock-pink); border-color:var(--warlock-pink)">Magia de Pacto (Recupera no Curto)</h4>
+      <div id="warSlotsContainer">
+        <div class="spell-slot-row hidden" id="warRow">
+          <label>Nível da Magia: <span style="color:var(--warlock-pink); font-size:22px;" id="warSpellLvl">1</span>º</label>
+          <div><input type="number" id="warUsed" value="0" min="0" oninput="autoSave()"> / <span class="spell-slot-max" id="warMax">0</span></div>
+        </div>
+      </div>
+      
+      <div class="grid" style="margin-top:20px;">
+        <button class="btn-rest" onclick="shortRest()">Acampar (Descanso Curto)</button>
+        <button class="btn-longrest" onclick="longRest()">Acampar (Descanso Longo)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>TRUQUES E MAGIAS CONHECIDAS</h3>
+      <textarea id="spells0" oninput="autoSave()" style="min-height: 250px;">- Rajada Mística (Truque)
+- Lâmina Estrondosa (Truque)
+
+MAGIAS DE BRUXO (Espaço Curto):
+- Escudo Arcano (Reação)
+- Bruxaria / Hex (Ação Bônus, Concentração)
+- Passo Nebuloso (Ação Bônus)
+
+MAGIAS DE PALADINO (Espaço Longo):
+- Destruição Colérica
+- Comando
+- Bênção</textarea>
+    </div>
+  </div>
+
+  <!-- TELA 3: INVENTÁRIO -->
+  <div class="screen">
+    <div class="card">
+      <h3>RIQUEZAS (Moedas)</h3>
+      <div class="grid-3">
+        <div class="coin-box"><label>Peças de Ouro</label><input id="coinGold" type="number" oninput="autoSave()"></div>
+        <div class="coin-box"><label>Peças de Prata</label><input id="coinSilver" type="number" oninput="autoSave()"></div>
+        <div class="coin-box"><label>Peças de Cobre</label><input id="coinCopper" type="number" oninput="autoSave()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>INVENTÁRIO E EQUIPAMENTO</h3>
+      <textarea id="invWeapons" oninput="autoSave()" style="min-height: 250px;">ARMAS E ARMADURAS:
+- Espada Longa
+- Armadura de Placas
+- Escudo Heráldico
+
+SUPRIMENTOS E ITENS COMUNS:
+- Mochila de Aventureiro
+- Corda de Cânhamo (15m)
+
+ITENS MÁGICOS:
+- Poção de Cura (2d4+2)</textarea>
+    </div>
+  </div>
+
+  <!-- TELA 4: DADOS -->
+  <div class="screen">
+    <div class="card">
+      <h3>ORÁCULO DE DADOS</h3>
+      <div class="log" id="diceLog">Role os ossos...</div>
+      <div class="grid-3" style="margin-top: 20px;">
+        <button class="btn-sec" onclick="freeRoll(20)">d20</button>
+        <button class="btn-sec" onclick="freeRoll(12)">d12</button>
+        <button class="btn-sec" onclick="freeRoll(10)">d10</button>
+        <button class="btn-sec" onclick="freeRoll(8)">d8</button>
+        <button class="btn-sec" onclick="freeRoll(6)">d6</button>
+        <button class="btn-sec" onclick="freeRoll(4)">d4</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ANOTAÇÕES DE CAMPANHA</h3>
+      <textarea id="notes" style="height: 300px;" placeholder="Registre os mistérios, aliados e vilões da jornada aqui..." oninput="autoSave()"></textarea>
+    </div>
+  </div>
+
+  <div class="app-footer">
+    ◈ Terminal #VANE por Leo Guimarães ◈<br>
+    <span style="font-size: 13px; margin-top: 8px; display: inline-block;">
+      Mensageiro Arcano: <a href="mailto:guimaraes.leonardo@yahoo.com">guimaraes.leonardo@yahoo.com</a>
+    </span>
+  </div>
+</div>
+
+<script>
+// BANCO DE DADOS: MAGIA 5E
+const dbPaladinSlots = [
+  [0,0,0,0,0], [0,0,0,0,0], [2,0,0,0,0], [3,0,0,0,0], [3,0,0,0,0], [4,2,0,0,0], [4,2,0,0,0], [4,3,0,0,0], [4,3,0,0,0], [4,3,2,0,0], 
+  [4,3,2,0,0], [4,3,3,0,0], [4,3,3,0,0], [4,3,3,1,0], [4,3,3,1,0], [4,3,3,2,0], [4,3,3,2,0], [4,3,3,3,1], [4,3,3,3,1], [4,3,3,3,2], [4,3,3,3,2]
+];
+
+const dbWarlockSlots = [
+  {count: 0, lvl: 0}, {count: 1, lvl: 1}, {count: 2, lvl: 1}, {count: 2, lvl: 2}, {count: 2, lvl: 2}, {count: 2, lvl: 3}, {count: 2, lvl: 3}, {count: 2, lvl: 4}, {count: 2, lvl: 4}, {count: 2, lvl: 5}, 
+  {count: 2, lvl: 5}, {count: 3, lvl: 5}, {count: 3, lvl: 5}, {count: 3, lvl: 5}, {count: 3, lvl: 5}, {count: 3, lvl: 5}, {count: 3, lvl: 5}, {count: 4, lvl: 5}, {count: 4, lvl: 5}, {count: 4, lvl: 5}, {count: 4, lvl: 5}
+];
+
+// VARIÁVEIS GLOBAIS MULTI-FICHA
+let charList = JSON.parse(localStorage.getItem("vane_master_v4")) || [];
+let currentId = null;
+
+// INIT
+renderHome();
+
+function openTab(i){
+  document.querySelectorAll("#sheetView .screen").forEach((s,idx)=> s.classList.toggle("show", idx===i));
+  document.querySelectorAll("#sheetView .tab").forEach((t,idx)=> t.classList.toggle("active", idx===i));
+}
+
+// SISTEMA HOME (LISTA DE PERSONAGENS)
+function renderHome() {
+  document.getElementById("sheetView").style.display = "none";
+  document.getElementById("homeScreen").style.display = "block";
+  
+  let listEl = document.getElementById("characterList");
+  listEl.innerHTML = "";
+  
+  if (charList.length === 0) {
+    listEl.innerHTML = "<p style='text-align:center; color:var(--silver-hud); font-size:18px;'>Nenhum herói registrado no Terminal.<br>Forje um novo aventureiro.</p>";
+    return;
+  }
+
+  charList.forEach((char) => {
+    let div = document.createElement("div");
+    div.className = "char-list-item";
+    div.onclick = () => openCharacter(char.id);
+    div.innerHTML = `
+      <img src="${char.avatar}" class="char-list-avatar">
+      <div class="char-list-info" style="flex-grow:1;">
+        <h2>${char.name}</h2>
+        <p>Nv. ${char.level} | CA: ${char.ac}</p>
+      </div>
+      <div class="char-list-actions">
+        <button class="char-action-btn btn-mail" onclick="emailDMFromHome('${char.id}', event)">✉</button>
+        <button class="char-action-btn btn-del" onclick="deleteCharacter('${char.id}', event)">X</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function createNewCharacter() {
+  let id = "char_" + Date.now();
+  let defaultAvatar = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iIzcyMDliNyI+PHBhdGggZD0iTTEyIDEyYzIuMjEgMCA0LTEuNzkgNC00czEuNzktNCA0LTRtMCAxNWMtMi42NyAwLTgtMS4zNC04LTR2LTFoMTZ2MWMwIDIuNjYtNS4zMyA0LTggNCIvPjwvc3ZnPg==";
+  
+  let newCharMeta = { id: id, name: "Novo Herói", level: 1, ac: 10, avatar: defaultAvatar };
+  charList.push(newCharMeta);
+  localStorage.setItem("vane_master_v4", JSON.stringify(charList));
+  
+  let emptyData = { name: "Novo Herói", lvlPaladin: 1, lvlWarlock: 0, ac: 10, hp: 10, hpMax: 10, str:10, dex:10, con:10, int:10, wis:10, cha:10, avatar: defaultAvatar };
+  localStorage.setItem(id, JSON.stringify(emptyData));
+  
+  openCharacter(id);
+}
+
+function openCharacter(id) {
+  currentId = id;
+  document.getElementById("homeScreen").style.display = "none";
+  document.getElementById("sheetView").style.display = "block";
+  
+  document.querySelectorAll("input:not([type=file]), textarea").forEach(i => {
+    if(i.type === "checkbox") i.checked = false;
+    else if(i.type === "number") i.value = 0;
+    else i.value = "";
+  });
+  document.getElementById('avatarImg').src = "";
+  document.getElementById("combateLog").innerHTML = "Sua vez de rolar iniciativa...";
+
+  let data = JSON.parse(localStorage.getItem(id)) || {};
+  Object.keys(data).forEach(k => {
+    let el = document.getElementById(k);
+    if(el) {
+      if(el.type === "checkbox") el.checked = data[k];
+      else el.value = data[k];
+    }
+  });
+  if(data.avatar) document.getElementById('avatarImg').src = data.avatar;
+  
+  openTab(0);
+  update();
+  updateHP();
+}
+
+function closeCharacter() {
+  forceSave();
+  currentId = null;
+  renderHome();
+}
+
+function deleteCharacter(id, event) {
+  event.stopPropagation();
+  if(confirm("ALERTA: Deseja apagar permanentemente esta ficha do terminal?")) {
+    charList = charList.filter(c => c.id !== id);
+    localStorage.setItem("vane_master_v4", JSON.stringify(charList));
+    localStorage.removeItem(id);
+    renderHome();
+  }
+}
+
+// EMAIL A PARTIR DA TELA INICIAL
+function emailDMFromHome(id, event) {
+  event.stopPropagation();
+  let data = JSON.parse(localStorage.getItem(id));
+  if(!data) {
+      alert("Erro ao ler os dados.");
+      return;
+  }
+  
+  let name = data.name || "Herói";
+  let hp = data.hp || 0;
+  let hpMax = data.hpMax || 1;
+  let ac = data.ac || 10;
+  let str = data.str || 10;
+  let dex = data.dex || 10;
+  let con = data.con || 10;
+  let int = data.int || 10;
+  let wis = data.wis || 10;
+  let cha = data.cha || 10;
+  let pal = data.lvlPaladin || 0;
+  let war = data.lvlWarlock || 0;
+  let gold = data.coinGold || 0;
+  
+  let subject = `Ficha de Personagem: ${name}`;
+  let body = `Saudações Mestre, aqui estão os dados do personagem ${name} (Paladino ${pal} / Bruxo ${war}):\n\n-- STATUS VITAL --\nPV: ${hp} / ${hpMax}\nCA (Classe de Armadura): ${ac}\n\n-- VALORES DE ATRIBUTO --\nFOR: ${str} | DES: ${dex} | CON: ${con}\nINT: ${int} | SAB: ${wis} | CAR: ${cha}\n\n-- RIQUEZAS --\nOuro Acumulado: ${gold} PO\n\n(Enviado via Terminal #VANE)`;
+  
+  window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function autoSave() {
+  if(!currentId) return;
+  
+  let data = {};
+  document.querySelectorAll("input:not([type=file]), textarea").forEach(i => {
+    data[i.id] = (i.type === "checkbox") ? i.checked : i.value;
+  });
+  data.avatar = document.getElementById('avatarImg').src;
+  localStorage.setItem(currentId, JSON.stringify(data));
+
+  let meta = charList.find(c => c.id === currentId);
+  if(meta) {
+    meta.name = document.getElementById("name").value || "Herói Desconhecido";
+    meta.level = parseInt(document.getElementById("globalLevelDisp").innerText) || 1;
+    meta.ac = document.getElementById("ac").value || 10;
+    meta.avatar = data.avatar;
+    localStorage.setItem("vane_master_v4", JSON.stringify(charList));
+  }
+}
+
+function forceSave() {
+  autoSave();
+  let btn = document.getElementById("btnSave");
+  let originalColor = btn.style.borderColor;
+  let originalText = btn.innerHTML;
+  
+  btn.style.borderColor = "var(--success-green)";
+  btn.style.color = "var(--success-green)";
+  btn.style.boxShadow = "0 0 15px var(--success-green)";
+  btn.innerHTML = "SALVO!";
+  
+  setTimeout(() => {
+    btn.style.borderColor = originalColor;
+    btn.style.color = "var(--white-glow)";
+    btn.style.boxShadow = "none";
+    btn.innerHTML = originalText;
+  }, 1000);
+}
+
+function emailDM() {
+  autoSave();
+  emailDMFromHome(currentId, {stopPropagation: function(){}});
+}
+
+// LÓGICA DE D&D e CÁLCULOS
+function getMod(v){ return Math.floor((v-10)/2); }
+function fmt(n){ return (n>=0?"+":"")+n; }
+
+function getProficiency(level) {
+  if (level < 1) return 2;
+  return Math.floor((level - 1) / 4) + 2;
+}
+
+// SISTEMA DE GRADIENTE DE CORES PARA ATRIBUTOS
+function getModColor(mod) {
+  if (mod === 0) return "var(--silver-hud)"; // Neutro
+  if (mod > 0) {
+    if (mod === 1) return "#aed581"; // Verde fraco
+    if (mod === 2) return "#4caf50"; // Verde
+    if (mod === 3) return "#00e676"; // Verde Brilhante
+    if (mod === 4) return "#00e5ff"; // Ciano
+    if (mod >= 5)  return "#00b0ff"; // Azul Vibrante / Heróico
+  } else {
+    if (mod === -1) return "#ffb300"; // Laranja Amarelado
+    if (mod === -2) return "#ff5722"; // Laranja Forte
+    if (mod === -3) return "#f44336"; // Vermelho
+    if (mod <= -4)  return "#d32f2f"; // Vermelho Sangue
+  }
+}
+
+function update(){
+  let stats = ["str", "dex", "con", "int", "wis", "cha"];
+  stats.forEach(s => {
+    let el = document.getElementById(s);
+    if(el) {
+      let val = parseInt(el.value) || 10;
+      let modifier = getMod(val);
+      let modSpan = document.getElementById(s+"M");
+      
+      modSpan.innerText = fmt(modifier);
+      
+      // Aplicando Cores Termicas nos Modificadores
+      let color = getModColor(modifier);
+      modSpan.style.color = color;
+      modSpan.style.textShadow = `0 0 12px ${color}`;
+    }
+  });
+
+  let lvlPal = parseInt(document.getElementById("lvlPaladin").value) || 0;
+  let lvlWar = parseInt(document.getElementById("lvlWarlock").value) || 0;
+  lvlPal = Math.max(0, Math.min(20, lvlPal));
+  lvlWar = Math.max(0, Math.min(20, lvlWar));
+  
+  let globalLvl = lvlPal + lvlWar;
+  document.getElementById("globalLevelDisp").innerText = globalLvl;
+  
+  let prof = getProficiency(globalLvl);
+  document.getElementById("profDisp").innerText = prof;
+
+  let beams = globalLvl >= 17 ? 4 : (globalLvl >= 11 ? 3 : (globalLvl >= 5 ? 2 : 1));
+  let ebCountEl = document.getElementById("ebCount");
+  if(ebCountEl) ebCountEl.innerText = beams;
+
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let atkBonus = prof + chaMod;
+  document.querySelectorAll(".meleeAtkDisp").forEach(e => e.innerText = atkBonus);
+  document.querySelectorAll(".meleeDmgDisp").forEach(e => e.innerText = chaMod);
+
+  let palSlots = dbPaladinSlots[lvlPal];
+  for(let i=1; i<=5; i++) {
+      let maxSlots = palSlots[i-1];
+      document.getElementById("palMax"+i).innerText = maxSlots;
+      let row = document.getElementById("palRow"+i);
+      if(maxSlots > 0) row.classList.remove("hidden");
+      else row.classList.add("hidden");
+  }
+
+  let warData = dbWarlockSlots[lvlWar];
+  document.getElementById("warMax").innerText = warData.count;
+  document.getElementById("warSpellLvl").innerText = warData.lvl;
+  let warRow = document.getElementById("warRow");
+  if (warData.count > 0) warRow.classList.remove("hidden");
+  else warRow.classList.add("hidden");
+
+  autoSave();
+}
+
+function updateHP(){
+  let cur = parseInt(document.getElementById("hp").value) || 0;
+  let max = parseInt(document.getElementById("hpMax").value) || 1;
+  let pct = Math.max(0, Math.min(100, (cur/max)*100));
+  document.getElementById("hpfill").style.width = pct + "%";
+  autoSave();
+}
+
+function rollMeleeAttack(name){
+  let globalLvl = (parseInt(document.getElementById("lvlPaladin").value) || 0) + (parseInt(document.getElementById("lvlWarlock").value) || 0);
+  let prof = getProficiency(globalLvl);
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let bonus = prof + chaMod;
+
+  let r1 = Math.floor(Math.random()*20)+1;
+  let isAdv = document.getElementById("votoInimigo").checked;
+  let isCritRange = document.getElementById("maldicaoLamina").checked ? 19 : 20;
+  let finalDie = r1;
+  let text = `Rolagem: ${r1}`;
+
+  if(isAdv){
+    let r2 = Math.floor(Math.random()*20)+1;
+    finalDie = Math.max(r1, r2);
+    text = `Vantagem: [${r1}, ${r2}] ➞ ${finalDie}`;
+  }
+
+  let total = finalDie + bonus;
+  let result = (finalDie >= isCritRange) ? "<span style='color:var(--magenta-glow); font-weight:900; font-family:Cinzel,serif; text-shadow:0 0 10px var(--magenta-glow)'>💥 ACERTO CRÍTICO!</span>" : `Total Final: ${total}`;
+  document.getElementById("combateLog").innerHTML = `<strong style="color:var(--white-glow)">${name}</strong><br>${text}<br>${result}`;
+}
+
+function rollMeleeDamage(name){
+  let globalLvl = (parseInt(document.getElementById("lvlPaladin").value) || 0) + (parseInt(document.getElementById("lvlWarlock").value) || 0);
+  let prof = getProficiency(globalLvl);
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let faces = 8;
+  
+  let r = Math.floor(Math.random()*faces)+1;
+  let total = r + chaMod;
+  let text = `${r} (d${faces}) + ${chaMod} (CAR)`;
+  
+  let hasHex = document.getElementById("hexSpell").checked;
+  let hasCurse = document.getElementById("maldicaoLamina").checked;
+
+  if (hasHex) { let hexRoll = Math.floor(Math.random()*6)+1; total += hexRoll; text += `<br>+ ${hexRoll} (Magia: Bruxaria/Hex)`; }
+  if (hasCurse) { total += prof; text += `<br>+ ${prof} (Maldição da Lâmina)`; }
+
+  document.getElementById("combateLog").innerHTML = `<strong style="color:var(--white-glow)">Dano de ${name}</strong><br>${text} <br>Dano Causado: <span style='color:var(--magenta-glow); font-size:28px; font-weight:900;'>${total}</span>`;
+}
+
+function rollEBAttack() {
+  let globalLvl = (parseInt(document.getElementById("lvlPaladin").value) || 0) + (parseInt(document.getElementById("lvlWarlock").value) || 0);
+  let prof = getProficiency(globalLvl);
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let bonus = prof + chaMod; 
+
+  let beams = globalLvl >= 17 ? 4 : (globalLvl >= 11 ? 3 : (globalLvl >= 5 ? 2 : 1));
+  let isAdv = document.getElementById("votoInimigo").checked;
+  let isCritRange = document.getElementById("maldicaoLamina").checked ? 19 : 20;
+
+  let log = `<strong style="color:var(--warlock-pink)">✨ Rajada Mística (${beams} Raios)</strong><br>`;
+
+  for(let i=0; i<beams; i++) {
+      let r1 = Math.floor(Math.random()*20)+1;
+      let finalDie = r1;
+      let text = `[${r1}]`;
+
+      if(isAdv){
+          let r2 = Math.floor(Math.random()*20)+1;
+          finalDie = Math.max(r1, r2);
+          text = `[${r1}, ${r2}] ➞ ${finalDie}`;
+      }
+
+      let total = finalDie + bonus;
+      let result = (finalDie >= isCritRange) ? "<span style='color:var(--magenta-glow)'>💥 CRÍTICO</span>" : `${total}`;
+      log += `Raio ${i+1}: ${text} + ${bonus} = <strong>${result}</strong><br>`;
+  }
+  document.getElementById("combateLog").innerHTML = log;
+}
+
+function rollEBDamage() {
+  let globalLvl = (parseInt(document.getElementById("lvlPaladin").value) || 0) + (parseInt(document.getElementById("lvlWarlock").value) || 0);
+  let prof = getProficiency(globalLvl);
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let beams = globalLvl >= 17 ? 4 : (globalLvl >= 11 ? 3 : (globalLvl >= 5 ? 2 : 1));
+  let hasHex = document.getElementById("hexSpell").checked;
+  let hasCurse = document.getElementById("maldicaoLamina").checked;
+  let totalSum = 0;
+  let log = `<strong style="color:var(--warlock-pink)">Dano: Rajada Mística</strong><br>`;
+
+  for(let i=0; i<beams; i++) {
+      let r = Math.floor(Math.random()*10)+1;
+      let beamTotal = r;
+      let text = `${r}(d10)`;
+
+      if (hasHex) { let hexRoll = Math.floor(Math.random()*6)+1; beamTotal += hexRoll; text += `+${hexRoll}(Hex)`; }
+      if (hasCurse) { beamTotal += prof; text += `+${prof}(Mald)`; }
+      totalSum += beamTotal;
+      log += `Raio ${i+1}: ${text} = <strong>${beamTotal}</strong><br>`;
+  }
+  if (beams > 1) log += `<br>Dano Massivo: <span style='color:var(--magenta-glow); font-size:28px'>${totalSum}</span>`;
+  document.getElementById("combateLog").innerHTML = log;
+}
+
+function unleashCombo(isCrit){
+  let globalLvl = (parseInt(document.getElementById("lvlPaladin").value) || 0) + (parseInt(document.getElementById("lvlWarlock").value) || 0);
+  let prof = getProficiency(globalLvl);
+  let multiplier = isCrit ? 2 : 1;
+  
+  let baseDiceCount = 1 * multiplier;
+  let d8s = 0; 
+  for(let i=0; i<baseDiceCount; i++) d8s += Math.floor(Math.random()*8)+1;
+  let chaMod = getMod(document.getElementById("cha").value) || 0;
+  let total = d8s + chaMod;
+  let detail = `Arma Base(${baseDiceCount}d8): ${d8s} | CAR: +${chaMod}`;
+
+  let hasDivine = document.getElementById("useDivineSmite").checked;
+  let slotDivine = parseInt(document.getElementById("slotDivine").value) || 1;
+  let hasEldritch = document.getElementById("useEldritchSmite").checked;
+  let slotEldritch = parseInt(document.getElementById("slotEldritch").value) || 1;
+  let hasHex = document.getElementById("hexSpell").checked;
+  let hasCurse = document.getElementById("maldicaoLamina").checked;
+
+  if(hasDivine) {
+      let divineBase = Math.min(slotDivine + 1, 5);
+      let divineDice = divineBase * multiplier;
+      let divineRoll = 0;
+      for(let i=0; i<divineDice; i++) divineRoll += Math.floor(Math.random()*8)+1;
+      total += divineRoll;
+      detail += `<br><span style="color:var(--paladin-cyan)">Destruição Divina Nv${slotDivine} (${divineDice}d8): ${divineRoll}</span>`;
+  }
+
+  if(hasEldritch) {
+      let eldritchBase = slotEldritch + 1; 
+      let eldritchDice = eldritchBase * multiplier;
+      let eldritchRoll = 0;
+      for(let i=0; i<eldritchDice; i++) eldritchRoll += Math.floor(Math.random()*8)+1;
+      total += eldritchRoll;
+      detail += `<br><span style="color:var(--warlock-pink)">Destruição Mística Nv${slotEldritch} (${eldritchDice}d8): ${eldritchRoll}</span>`;
+  }
+
+  if(hasHex) {
+      let hexDiceCount = 1 * multiplier;
+      let d6s = 0; 
+      for(let i=0; i<hexDiceCount; i++) d6s += Math.floor(Math.random()*6)+1;
+      total += d6s; detail += `<br>Magia: Bruxaria(${hexDiceCount}d6): ${d6s}`;
+  }
+  if(hasCurse) { total += prof; detail += `<br>Maldição da Lâmina: +${prof}`; }
+
+  let title = isCrit ? "💥 DEVASTADOR (CRÍTICO) 💥" : "🔥 GOLPE DEVASTADOR 🔥";
+  document.getElementById("combateLog").innerHTML = `<span style='color:var(--magenta-glow); font-family:Cinzel,serif; font-weight:900; text-shadow:0 0 10px var(--magenta-glow);'>${title}</span><br>${detail}<br><strong>Soma do Dano: <span style='color:#fff; font-size:32px'>${total}</span></strong>`;
+}
+
+function rollConcentration(){
+  let r1 = Math.floor(Math.random()*20)+1;
+  let r2 = Math.floor(Math.random()*20)+1;
+  let mod = getMod(document.getElementById("con").value);
+  let final = Math.max(r1, r2) + mod;
+  document.getElementById("combateLog").innerHTML = `<strong style="color:var(--white-glow)">Salvaguarda de Concentração</strong><br>[${r1}, ${r2}] + ${mod} (CON)<br><strong>Resultado: <span style='color:var(--paladin-cyan); font-size:28px'>${final}</span></strong>`;
+}
+
+function freeRoll(d){
+  let r = Math.floor(Math.random()*d)+1;
+  document.getElementById("diceLog").innerHTML = `<span style="font-family:Cinzel,serif; color:var(--silver-hud)">Rolagem de d${d} Efetuada</span><br><span style='font-size:38px; font-weight:900; color:var(--magenta-glow); text-shadow:0 0 15px var(--purple-neon)'>${r}</span>`;
+}
+
+function shortRest(){
+  let maxWarlockSlots = parseInt(document.getElementById("warMax").innerText) || 0;
+  document.getElementById("warUsed").value = maxWarlockSlots;
+  document.getElementById("votoInimigo").checked = false;
+  document.getElementById("maldicaoLamina").checked = false;
+  document.getElementById("hexSpell").checked = false;
+  document.getElementById("useDivineSmite").checked = false;
+  document.getElementById("useEldritchSmite").checked = false;
+  
+  document.getElementById("combateLog").innerHTML = "<span style='color:var(--warlock-pink); font-family:Cinzel,serif;'>Descanso Curto Finalizado.<br>Espaços de Magia de Bruxo restaurados!</span>";
+  autoSave();
+}
+
+function longRest(){
+  let maxHp = parseInt(document.getElementById("hpMax").value) || 1;
+  document.getElementById("hp").value = maxHp;
+  updateHP();
+  for(let i=1; i<=5; i++){
+    let maxPalSlots = parseInt(document.getElementById("palMax"+i).innerText) || 0;
+    document.getElementById("palUsed"+i).value = maxPalSlots;
+  }
+  shortRest();
+  document.getElementById("combateLog").innerHTML = "<span style='color:var(--paladin-cyan); font-family:Cinzel,serif;'>Descanso Longo Finalizado.<br>Vida e Espaços de Magia restaurados!</span>";
+}
+
+function heal(){
+  let val = parseInt(prompt("HP Curado:")) || 0;
+  let hp = document.getElementById("hp");
+  let maxHp = parseInt(document.getElementById("hpMax").value);
+  hp.value = Math.min(parseInt(hp.value) + val, maxHp);
+  updateHP();
+}
+
+function dmg(){
+  let val = parseInt(prompt("Dano Sofrido:")) || 0;
+  let hp = document.getElementById("hp");
+  hp.value = Math.max(parseInt(hp.value) - val, 0);
+  updateHP();
+}
+
+function uploadImage(event) {
+  let file = event.target.files[0];
+  if(!file) return;
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    let img = new Image();
+    img.onload = function() {
+      let canvas = document.createElement("canvas");
+      let ctx = canvas.getContext("2d");
+      let maxW = 200, maxH = 200;
+      let width = img.width, height = img.height;
+      if (width > height) { if (width > maxW) { height *= maxW / width; width = maxW; }
+      } else { if (height > maxH) { width *= maxH / height; height = maxH; } }
+      canvas.width = width; canvas.height = height;
+      ctx.drawImage(img, 0, 0, width, height);
+      document.getElementById('avatarImg').src = canvas.toDataURL("image/jpeg", 0.7);
+      autoSave();
+    }
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+</body>
+</html>
